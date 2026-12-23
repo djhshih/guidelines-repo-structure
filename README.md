@@ -80,6 +80,21 @@ group.cols <- c("primary"="#00A087FF", "met"="#4DBBD5FF")
 More complex code may be organized as a embedded package inside `lib/`, and we can consdier turning
 these packages into independent repositories if they are useful for other repos.
 
+### Workflow
+
+- Use `git` to commit, push, and pull code on both local computer and remote server
+- Run heavy preprocessing on remote server to generate small processed files
+- After ensuring `git status` is clean, use `rsync` to synchronize small processed files onto local computer for quick analyses and plotting.
+
+Warning: If you have uncommitted local changes to your code when you run `rsync`, those changes will be lost!
+
+When we are inside the project repo on the local computer, we can pull files from the server by
+```
+rsync -avuz --exclude '.git/' --exclude 'data/' server:/path/to/repo/ .
+```
+We avoid synchronizing `data` because it contains large raw data files.
+
+Alternative data synchronization methods to consider are `git-annex` and [datalad](https://www.datalad.org/).
 
 ### Example
 
