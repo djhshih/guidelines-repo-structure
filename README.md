@@ -1,6 +1,6 @@
 # Guidelines on repository restructure
 
-## Code package repository
+## Software package repository
 - Follow the best practices for each programming language
 - Use the built-in package manager for each language (e.g. `cargo` for Rust), if available
 
@@ -51,6 +51,12 @@ data/            # all raw and source data
   dataset1/
   dataset2/
   ...
+lib/             # reusable scripts in the form of R or python package (optional)
+   R/            # common helper R scripts
+   python/       # common helper Python scripts
+   r-package1/
+   python-package1/
+   ...
 analysis1/
 analysis2/
 ...
@@ -66,7 +72,62 @@ data <- qread("../data/dataset1/expr.rds");
 Using relative paths allow the same code to be reusable by anyone else.
 If you use absolute paths, your code will often only work on your computer (i.e. not reproducible by anyone else).
 
-### Examples
+`lib/R/common.R` may contain things like a common colour scheme for your groups:
+```{R}
+group.cols <- c("primary"="#00A087FF", "met"="#4DBBD5FF")
+```
+
+More complex code may be organized as a embedded package inside `lib/`, and we can consdier turning
+these packages into independent repositories if they are useful for other repos.
+
+
+### Example
 
 [analysis-rcc-wes](https://github.com/djhshih/analysis-rcc-wes)  
-Note: This repo does not put large raw data files under the `data/` subdirectory. The large files are in `bam/`, `ref/`, and `res/`.
+Remarks: This repo does not put large raw data files under the `data/` subdirectory. The large files are in `bam/`, `ref/`, and `res/`. Additionally, this repo uses `cromwell` to run bioinformatic pipelines written in WDL scripts in `wdl/` for batch preprocessing the source `bam` files for various analyses.
+
+
+## Benchmarking repository
+
+Keep software package repository separate. Write separate scripts to run the benchmark independently for each tool, so that failure in one tool does not interfere with running the other tools.
+
+### General directory structure
+
+```
+data/
+extern/     # external software packages (optional)
+   tool1/
+   tool2/
+   ...
+env.sh        # environment setup
+preamble.sh   # preamble script sourced by each tool
+tool1.sh      # benchmark tool1
+tool2.sh      # benchmark tool2
+...
+```
+
+Example of what each file may contain.
+
+`env.sh`
+```
+conda activate bench-env
+```
+
+`preamble.sh`
+```
+. env.sh
+
+# setup code common to all tools
+...
+```
+
+`tool1.sh`
+```
+. preamble.sh
+
+tool1 --input data/data.csv --outdir out/tool1/
+```
+
+### Example
+
+[bencharmk-ffpe-snvf](https://github.com/djhshih/benchmark-ffpe-snvf)
